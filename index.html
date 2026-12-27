@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BidThali: client enquiry to catering proposal</title>
+<meta name="description" content="Turn a messy client enquiry into a complete catering proposal in minutes.">
+<style>
+:root{--bg:#FBF7EF;--card:#fff;--ink:#1F2A24;--soft:#56625B;--line:#DDD5C4;--green:#14523A;--mint:#E4EFE8;--amber:#F2A93B;--pale:#FFF3D9;--red:#A93226}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Calibri,Carlito,"Segoe UI",system-ui,sans-serif}
+header{background:var(--green);color:#fff}
+.bar{max-width:1080px;margin:auto;padding:12px 16px;display:flex;align-items:center;gap:10px}
+.bar b{font-size:22px}
+main{max-width:1080px;margin:auto;padding:16px 16px 60px}
+.steps{display:flex;gap:8px;list-style:none;margin:0 0 24px;padding:0}
+.steps li{flex:1;border-top:4px solid var(--line);padding-top:6px;color:var(--soft)}
+.steps li.on{border-color:var(--amber);color:var(--ink);font-weight:700}
+.steps li.done{border-color:var(--green)}
+h1{font-size:clamp(28px,6vw,42px);line-height:1.12;margin:0 0 12px;max-width:17em;text-wrap:balance}
+h2{font-size:23px;margin:0 0 10px;color:var(--green)}
+h3{font-size:18px;margin:18px 0 6px}
+p{margin:0 0 12px}
+.soft{color:var(--soft)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 0 16px}
+.note{background:var(--pale);border:1px solid var(--amber);border-radius:12px;padding:14px 16px;margin:0 0 16px}
+.note ul,.card ul{margin:0;padding-left:20px}
+.err{background:#FBEAE7;border-color:var(--red)}
+label{display:block;font-weight:700;margin-bottom:4px}
+input,select,textarea{width:100%;min-height:46px;padding:10px 12px;font:inherit;color:inherit;background:#fff;border:1px solid #9AA59E;border-radius:8px}
+textarea{min-height:230px;resize:vertical}
+button,.btn{min-height:48px;padding:10px 18px;font:inherit;font-weight:700;border-radius:8px;border:2px solid var(--green);background:#fff;color:var(--green);cursor:pointer;text-decoration:none;display:inline-block}
+button.main{background:var(--green);color:#fff}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.link{border:0;background:none;text-decoration:underline;padding:10px 4px}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}
+.grid{display:grid;gap:14px}
+.tag{font-weight:400;padding:1px 8px;border-radius:99px;background:var(--mint);color:var(--green);margin-left:6px;white-space:nowrap}
+.tag.miss{background:var(--pale);color:#6B4300}
+.quote{color:var(--soft);margin:4px 0 0;overflow-wrap:anywhere}
+.ses{display:grid;grid-template-columns:1fr 92px 48px;gap:8px;margin-bottom:8px}
+.ses button{padding:0}
+.cover{background:var(--green);color:#fff;border-radius:12px;padding:28px 20px;margin-bottom:16px}
+.cover h1{margin:6px 0 14px}
+.cover p{margin:0}
+[contenteditable]{border-radius:4px;overflow-wrap:anywhere}
+[contenteditable]:hover{background:var(--pale)}
+.cover [contenteditable]:hover{background:rgba(255,255,255,.15)}
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:10px 0}
+.tabs button{padding:0}
+.tabs button.on{background:var(--green);color:#fff}
+.day{display:none}
+.day.on{display:block}
+.day h4{margin:0 0 4px;font-size:16px}
+.dish{display:flex;gap:8px;padding:5px 0;border-bottom:1px solid #EEE8DB}
+.dish.main{font-weight:700}
+.dot{flex:none;width:14px;height:14px;margin-top:6px;border:2px solid #1E7B45;display:grid;place-items:center}
+.dot:after{content:"";width:6px;height:6px;border-radius:50%;background:#1E7B45}
+.dot.nonveg{border-color:#A93226}.dot.nonveg:after{background:#A93226}
+.dot.jain{border-color:#B86E00}.dot.jain:after{background:#B86E00}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px}.key span{display:flex;gap:6px}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;vertical-align:top;padding:8px 6px;border-bottom:1px solid var(--line)}
+td.n,th.n{text-align:right}
+.price{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-items:end}
+.price label{font-weight:400}
+.bad{color:var(--red);font-weight:700}
+.wait{display:flex;gap:14px;align-items:center}
+.spin{flex:none;width:34px;height:34px;border:4px solid var(--mint);border-top-color:var(--green);border-radius:50%;animation:s 1s linear infinite}
+@keyframes s{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation-duration:4s}}
+@media (min-width:800px){
+ .grid{grid-template-columns:1fr 1fr}
+ .days{display:grid;grid-template-columns:repeat(5,1fr);gap:16px}
+ .day{display:block}.tabs{display:none}
+ .cover{padding:44px 36px}
+}
+@media print{
+ @page{size:A4;margin:14mm}
+ body{background:#fff;font-size:11pt}
+ header,.steps,.noprint,.tabs{display:none!important}
+ main{padding:0;max-width:none}
+ .card{border:0;padding:0;margin-bottom:18px}
+ .cover{min-height:240mm;display:flex;flex-direction:column;justify-content:center;break-after:page;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ .days{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+ .day{display:block;font-size:9.5pt}.days,tr,li{break-inside:avoid}
+ .dot{width:10px;height:10px;border-width:1px;margin-top:3px;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ h2,h3{break-after:avoid}
+}
+</style>
+</head>
+<body>
+<header><div class="bar">
+<svg width="38" height="38" viewBox="0 0 38 38" aria-hidden="true"><circle cx="19" cy="19" r="18" fill="#F2A93B"/><circle cx="19" cy="19" r="14.5" fill="#FBF7EF"/><circle cx="13" cy="13.5" r="4" fill="#14523A"/><circle cx="24" cy="12.5" r="4" fill="#A93226"/><circle cx="27" cy="22" r="3.4" fill="#F2A93B"/><path d="M9 22a8 8 0 0 0 14 6z" fill="#C9A86A"/></svg>
+<b id="brand"></b></div></header>
+<main id="app"></main>
+
+<script>
+// ---------- EASY CHANGES: edit the words between the quotes ----------
+const APP_NAME = "BidThali";
+const HEADLINE = "From client enquiry to catering proposal in minutes.";
+const SAMPLE = `Hi, we are Sample Tech Park Pvt Ltd in Whitefield, Bengaluru. We want a new cafeteria vendor from 1 February 2027. We work Monday to Friday, about 22 days a month. We expect around 150 people for breakfast, 400 for lunch and 300 for evening snacks. About 65 percent are vegetarian and a few people need Jain food. Our staff are bored with the same menu every week, and lunch queues are long. Please send your proposal with menu and price per plate by 10 January 2027. Regards, Admin Team.`;
+
+// ---------- The app starts here ----------
+const FIELDS = [["clientName","Client name"],["city","City"],["startDate","Contract start date"],["workingDays","Working days per month"],["vegShare","Vegetarian share (%)"],["diets","Special diets"],["budget","Budget"],["dueDate","Proposal due date"]];
+const SESSIONS = ["Breakfast","Lunch","Evening snacks","Dinner","Midnight snacks"];
+const MESSAGES = {
+  NO_KEY:"The AI key is not set up in Vercel yet.",
+  BAD_KEY:"Google did not accept the AI key. Please check it in Vercel.",
+  LIMIT:"The free AI limit is reached for now. Please wait a minute and try again.",
+  TIMEOUT:"The AI took too long to answer.",
+  BAD_ANSWER:"The AI sent an incomplete answer.",
+  GOOGLE_ERROR:"The AI service is busy.",
+  OFFLINE:"We could not reach the AI. Check your internet connection."
+};
+
+// Dish codes for the saved example: * main dish, N non-veg, J Jain
+const EX_MENU = {
+"Breakfast":["*Idli with sambar|Coconut chutney|J*Jain poha with peanuts|Filter coffee and tea","*Aloo paratha with curd|Mixed pickle|J*Moong dal chilla|Masala chai","*Rava upma|Tomato chutney|J*Sabudana khichdi without potato|Filter coffee and tea","*Set dosa with vegetable saagu|N*Egg bhurji with pav|J*Methi thepla with curd|Masala chai","*Ven pongal|Medu vada|J*Banana sheera|Filter coffee and tea"],
+"Lunch":["*Bisi bele bath|N*Andhra chicken curry|J*Jain paneer makhani|Tomato rasam|Phulka and steamed rice|Beans palya|Curd","*Rajma masala|N*Kerala fish curry|J*Jain lauki kofta|Dal tadka|Phulka and jeera rice|Cabbage poriyal|Gulab jamun","*Chole Amritsari|N*Chettinad chicken|J*Jain gatte ki sabzi|Drumstick sambar|Phulka and lemon rice|Kosambari salad|Curd","*Vegetable dum biryani|N*Hyderabadi chicken biryani|J*Jain sev tameta|Mirchi ka salan|Phulka|Cucumber raita|Double ka meetha","*Kadai paneer|N*Goan egg curry|J*Jain undhiyu style beans and banana|Panchmel dal|Phulka and coconut rice|Avial|Rava kesari"],
+"Evening snacks":["*Mangalore bajji|J*Khaman dhokla|Masala chai and coffee","*Vegetable puff|J*Roasted masala makhana|Masala chai and coffee","*Mysore bonda|J*Raw banana cutlet|Ginger tea and coffee","*Pav bhaji|J*Jain sev puri|Masala chai and coffee","*Onion samosa|J*Sprouted moong chaat|Lemon tea and coffee"]};
+const DAYS = ["Monday","Tuesday","Wednesday","Thursday","Friday"];
+function example(){
+  const quote = {clientName:"we are Sample Tech Park Pvt Ltd",city:"in Whitefield, Bengaluru",startDate:"from 1 February 2027",workingDays:"about 22 days a month",vegShare:"About 65 percent are vegetarian",diets:"a few people need Jain food",dueDate:"by 10 January 2027"};
+  const value = {clientName:"Sample Tech Park Pvt Ltd",city:"Whitefield, Bengaluru",startDate:"1 February 2027",workingDays:"22",vegShare:"65",diets:"Jain food for a few people",budget:"",dueDate:"10 January 2027"};
+  const facts = {};
+  FIELDS.forEach(([k]) => facts[k] = {value:value[k], quote:quote[k]||"", checked:!!quote[k]});
+  return {
+    brief:SAMPLE, facts, example:true,
+    sessions:[{name:"Breakfast",count:150},{name:"Lunch",count:400},{name:"Evening snacks",count:300}],
+    questions:["What is your budget or target price per plate for each meal?","Is there a working kitchen on site, or should food come from a central kitchen?","Will you bill by actual plates served or by a minimum guaranteed count?","How long is the contract period?","Who will provide the counters, tables, crockery and dishwashing area?"],
+    proposal:{
+      understanding:"Sample Tech Park Pvt Ltd needs a new cafeteria partner in Whitefield, Bengaluru from 1 February 2027. The cafeteria will run Monday to Friday, about 22 days a month. You expect around 150 people for breakfast, 400 for lunch and 300 for evening snacks. About 65 percent of your staff are vegetarian, and a few need Jain food. Your two main concerns are a menu that repeats every week and long lunch queues, so this proposal starts with both.",
+      menu:Object.keys(EX_MENU).map(s => ({session:s, days:EX_MENU[s].map((d,i) => ({day:DAYS[i], items:d.split("|").map(t => {
+        const c = t.match(/^([NJ]?)(\*?)(.*)$/);
+        return {name:c[3], type:c[2]?"main":"side", diet:c[1]==="N"?"nonveg":c[1]==="J"?"jain":"veg"};
+      })}))})),
+      counters:["Lunch: 2 vegetarian counters, 1 non-vegetarian counter and 1 small Jain counter, each clearly marked.","Lunch: stagger the start in 3 groups, 15 minutes apart, so that 400 people do not arrive together.","Breakfast: 1 hot counter and 1 self-service drinks point.","Evening snacks: 2 pick-up points with portions ready to collect.","Show the day's menu at the entrance so people choose before they join the queue."],
+      roles:[{role:"Site manager",count:"1",duty:"Daily contact for your admin team"},{role:"Chefs and cooks",count:"4",duty:"Final cooking, tempering and taste checks"},{role:"Kitchen helpers",count:"4",duty:"Preparation and refilling"},{role:"Counter staff",count:"8",duty:"Serving and keeping queues moving"},{role:"Hygiene supervisor",count:"1",duty:"Temperature and cleaning records"},{role:"Cleaning staff",count:"5",duty:"Tables, wash area and waste"}],
+      timeline:[{time:"6:00 AM",activity:"Receive and check supplies"},{time:"8:00 to 9:30 AM",activity:"Breakfast service"},{time:"11:45 AM",activity:"Counter set-up, food temperature check and tasting"},{time:"12:30 to 2:15 PM",activity:"Lunch service in 3 groups"},{time:"2:30 PM",activity:"Cleaning and wastage record"},{time:"4:00 to 5:30 PM",activity:"Evening snacks service"},{time:"6:00 PM",activity:"Closing clean and next day's head count"}],
+      foodSafety:["Keep hot food at 63°C or above and cold food at 5°C or below, with written checks.","Use separate utensils and serving spoons for vegetarian, non-vegetarian and Jain food.","Check every delivery for quality, temperature and expiry date.","Keep a sample of each cooked dish so any complaint can be checked.","Staff wear caps, gloves and clean uniforms, and wash hands at set times.","Label common allergens such as nuts, milk and gluten at the counter."],
+      nextSteps:["Confirm the open questions listed below.","Arrange a visit to see the kitchen, counters and dining area.","Plan a tasting session for your cafeteria committee.","Agree the final menu, price per plate and start-up plan."]
+    }
+  };
+}
+
+const app = document.getElementById("app");
+const blank = () => ({brief:"", facts:{}, sessions:[], questions:[], proposal:null, example:false, company:""});
+let S = blank(), screen = 1, busy = false, job = 0, day = 0;
+
+// Makes an HTML element. Text is always added as plain text, so it is safe.
+function h(tag, props, ...kids){
+  const e = document.createElement(tag);
+  for (const k in props || {}) {
+    if (k.startsWith("on")) e[k] = props[k];
+    else if (k in e && k !== "list") e[k] = props[k];
+    else e.setAttribute(k, props[k]);
+  }
+  kids.flat(9).forEach(c => { if (c || c === 0) e.append(c); });
+  return e;
+}
+const btn = (text, onclick, cls) => h("button", {type:"button", onclick, className:cls || ""}, text);
+const fact = k => (S.facts[k] && S.facts[k].value || "").trim();
+const rupee = n => "₹" + n.toLocaleString("en-IN", {maximumFractionDigits:2});
+const num = v => String(v === undefined ? "" : v).trim() === "" || !(Number(v) >= 0) ? null : Number(v);
+const meals = () => S.sessions.filter(s => s.count > 0);
+
+function show(n, ...content){
+  screen = n;
+  app.replaceChildren(
+    h("ol", {className:"steps", "aria-label":"Steps"}, ["Brief","Check","Proposal"].map((t,i) => h("li", {className:i+1===n?"on":i+1<n?"done":""}, (i+1)+". "+t))),
+    ...content.flat(9).filter(Boolean));
+  window.scrollTo(0, 0);
+}
+function openExample(){ job++; S = Object.assign(example(), {company:S.company}); proposalScreen(); }
+
+// Calls the AI. If it fails, all text is kept and the user can try again.
+async function ask(step, body, box, text, done){
+  if (busy) return;
+  busy = true;
+  const mine = ++job;
+  const finish = () => { busy = false; document.querySelectorAll("[data-ai]").forEach(b => b.disabled = false); };
+  document.querySelectorAll("[data-ai]").forEach(b => b.disabled = true);
+  box.replaceChildren(h("div", {className:"card wait", role:"status"}, h("div", {className:"spin"}), h("div", {}, h("b", {}, text), h("div", {className:"soft"}, "This can take up to a minute. Please keep this page open."))));
+  box.scrollIntoView({block:"center"});
+  let code = "OFFLINE", data = null;
+  try {
+    const r = await fetch("/api/ai", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(Object.assign({step}, body))});
+    const j = await r.json().catch(() => ({error:r.status === 504 ? "TIMEOUT" : "GOOGLE_ERROR"}));
+    if (r.ok) data = j; else code = j.error || "GOOGLE_ERROR";
+  } catch (e) {}
+  finish();
+  if (mine !== job) return;
+  if (data) return done(data);
+  box.replaceChildren(h("div", {className:"note err", role:"alert"},
+    h("p", {}, h("b", {}, MESSAGES[code] || "Something went wrong."), " Your text is safe. (Code: " + code + ")"),
+    h("div", {className:"row"}, btn("Try again", () => ask(step, body, box, text, done), "main"), btn("View example result", openExample, "link"))));
+}
+
+// ---------- SCREEN 1: BRIEF ----------
+function briefScreen(){
+  const box = h("div"), left = h("span", {className:"soft"});
+  const go = btn("Read the brief", () => {
+    S.brief = area.value.trim();
+    ask("extract", {brief:S.brief}, box, "Reading the brief and picking out the facts...", d => {
+      S.facts = d.facts; S.sessions = d.sessions; S.questions = d.questions; S.proposal = null; S.example = false;
+      checkScreen();
+    });
+  }, "main");
+  go.dataset.ai = "1";
+  const area = h("textarea", {id:"brief", maxLength:6000, value:S.brief, placeholder:"Paste the client's email, WhatsApp message or notes here", oninput:update});
+  function update(){ S.brief = area.value; left.textContent = area.value.length + " of 6000 characters"; if (!busy) go.disabled = !area.value.trim(); }
+  update();
+  show(1, h("h1", {}, HEADLINE),
+    h("p", {className:"soft"}, "Paste the enquiry. " + APP_NAME + " finds the facts, shows what the client forgot to say, and writes the proposal."),
+    h("div", {className:"card"}, h("label", {htmlFor:"brief"}, "Client brief"), area, h("div", {className:"row"}, left),
+      h("p", {}, "Do not paste confidential client details. The text is sent to Google's AI."),
+      h("div", {className:"row"}, go, btn("Try a sample brief", () => { area.value = SAMPLE; update(); }), btn("View example result", openExample, "link"))),
+    box);
+}
+
+// ---------- SCREEN 2: CHECK THE FACTS ----------
+function checkScreen(){
+  const box = h("div"), sesBox = h("div"), need = h("p", {className:"soft"});
+  const go = btn(S.proposal ? "Write the proposal again" : "Write the proposal", () => {
+    if (S.proposal && !confirm("This will replace the proposal and any changes you made to it. Continue?")) return;
+    const facts = {}; FIELDS.forEach(([k]) => facts[k] = fact(k));
+    ask("write", {facts, sessions:meals(), brief:S.brief}, box, "Writing the menu and proposal...", d => { S.proposal = d; S.example = false; proposalScreen(); });
+  }, "main");
+  go.dataset.ai = "1";
+  function ready(){
+    const ok = fact("clientName") && meals().length;
+    if (!busy) go.disabled = !ok;
+    need.textContent = ok ? "" : "To continue, add a client name and at least one meal with a head count.";
+  }
+  const field = ([k, name]) => {
+    const f = S.facts[k] = S.facts[k] || {value:"", quote:"", checked:false};
+    const tag = h("span"), quote = h("p", {className:"quote"});
+    const mark = () => {
+      const [t, c] = !f.value.trim() ? ["Not stated","miss"] : f.edited ? ["Added by you",""] : f.checked ? ["Found in brief",""] : ["Please check","miss"];
+      tag.textContent = t; tag.className = "tag " + c;
+      quote.textContent = f.value.trim() && f.checked && !f.edited ? "“" + f.quote + "”" : "";
+    };
+    mark();
+    return h("div", {}, h("label", {htmlFor:k}, name, tag), h("input", {id:k, value:f.value, maxLength:200, oninput(){ f.value = this.value; f.edited = true; mark(); ready(); }}), quote);
+  };
+  function drawSessions(){
+    sesBox.replaceChildren(...S.sessions.map((s, i) => h("div", {className:"ses"},
+      h("select", {"aria-label":"Meal", onchange(){ s.name = this.value; drawSessions(); }}, SESSIONS.filter(n => n === s.name || !S.sessions.some(x => x.name === n)).map(n => h("option", {value:n, selected:n === s.name}, n))),
+      h("input", {"aria-label":"Head count for " + s.name, type:"number", min:0, inputMode:"numeric", placeholder:"People", value:s.count || "", oninput(){ s.count = Math.max(0, Math.round(Number(this.value)) || 0); ready(); }}),
+      h("button", {type:"button", "aria-label":"Remove " + s.name, onclick(){ S.sessions.splice(i, 1); drawSessions(); }}, "✕"))),
+      S.sessions.length < 5 ? btn("Add a meal", () => { S.sessions.push({name:SESSIONS.find(n => !S.sessions.some(x => x.name === n)), count:0}); drawSessions(); }) : "");
+    ready();
+  }
+  drawSessions();
+  show(2, h("h1", {}, "Check the facts"), h("p", {className:"soft"}, "Correct anything that is wrong. Empty facts stay empty until you know them."),
+    h("div", {className:"card grid"}, FIELDS.map(field), h("div", {}, h("label", {htmlFor:"co"}, "Your company name (optional)"), h("input", {id:"co", value:S.company, maxLength:100, oninput(){ S.company = this.value; }}))),
+    h("div", {className:"card"}, h("h2", {}, "Meals and head count"), sesBox),
+    S.questions.length ? h("div", {className:"note"}, h("h2", {}, "Questions for the client"), h("ul", {}, S.questions.map(q => h("li", {}, q)))) : null,
+    need, h("div", {className:"row"}, go, btn("Back to brief", () => { job++; briefScreen(); }), S.proposal ? btn("Back to proposal", proposalScreen) : null), box);
+  ready();
+}
+
+// ---------- SCREEN 3: PROPOSAL ----------
+// Text you can click and edit. Changes are saved in the page.
+function edit(obj, key, tag, props){
+  return h(tag || "span", Object.assign({contentEditable:"true", spellcheck:false, textContent:obj[key], oninput(){ obj[key] = this.textContent; },
+    onpaste(e){ e.preventDefault(); document.execCommand("insertText", false, e.clipboardData.getData("text/plain").replace(/\s+/g, " ")); },
+    onkeydown(e){ if (e.key === "Enter") { e.preventDefault(); this.blur(); } }}, props));
+}
+const editList = arr => h("ul", {}, arr.map((t, i) => h("li", {}, edit(arr, i))));
+
+// Simple checks done by code, not by AI
+function checks(){
+  const P = S.proposal, out = [], seen = {};
+  const veg = num(fact("vegShare")), jain = /jain/i.test(fact("diets"));
+  P.menu.forEach(m => m.days.forEach(d => {
+    d.items.forEach(i => {
+      const n = i.name.toLowerCase().trim();
+      if (i.type === "main") { if (seen[n]) out.push("“" + i.name + "” is a main dish more than once (" + seen[n] + " and " + d.day + ")."); else seen[n] = d.day; }
+      if (veg === 100 && i.diet === "nonveg") out.push("“" + i.name + "” is non-veg, but the client is 100% vegetarian.");
+    });
+    if (jain && !d.items.some(i => i.diet === "jain")) out.push("No Jain item: " + m.session + ", " + d.day + ".");
+  }));
+  const words = JSON.stringify([P.understanding, P.counters, P.foodSafety, P.nextSteps, P.roles]).match(/\bISO\b|HACCP|FSSAI|certifi\w+|award\w*|years of experience|our clients/gi);
+  if (words) out.push("Check that these words are true for your company: " + [...new Set(words)].join(", ") + ".");
+  return out;
+}
+
+function proposalScreen(){
+  const P = S.proposal, days = num(fact("workingDays")), prices = h("div"), priceTable = h("div"), share = h("div", {className:"noprint"}), checkBox = h("div", {className:"noprint"});
+  const drawChecks = () => { const c = checks(); checkBox.replaceChildren(h("div", {className:c.length ? "note" : "card"}, h("b", {}, c.length ? "Please check before you send" : "✓ Menu check passed: no repeated main dishes found"), c.length ? h("ul", {}, c.map(t => h("li", {}, t))) : "")); };
+
+  // Price table the client sees. Only selling prices go here.
+  function drawPrices(){
+    let total = 0, all = true;
+    const rows = meals().map(s => {
+      const p = num(s.price), m = p && days ? p * s.count * days : null;
+      if (m) total += m; else all = false;
+      return h("tr", {}, h("td", {}, s.name), h("td", {className:"n"}, s.count.toLocaleString("en-IN")), h("td", {className:"n"}, p ? rupee(p) : "To be confirmed"), h("td", {className:"n"}, m ? rupee(m) : "To be confirmed"));
+    });
+    priceTable.replaceChildren(h("table", {}, h("thead", {}, h("tr", {}, h("th", {}, "Meal"), h("th", {className:"n"}, "People"), h("th", {className:"n"}, "Price per plate"), h("th", {className:"n"}, "Per month"))),
+      h("tbody", {}, rows, all ? h("tr", {}, h("th", {colSpan:3}, "Estimated total per month"), h("th", {className:"n"}, rupee(total))) : null)),
+      h("p", {className:"soft"}, (days ? "Monthly value is based on " + days + " working days and the head counts above. " : "") + "Taxes are extra, as applicable."));
+  }
+  // Private price check. Costs stay on this screen.
+  meals().forEach(s => {
+    const out = h("p", {role:"status"});
+    const calc = () => {
+      const f = num(s.food), o = num(s.other), p = num(s.price);
+      if (f === null || o === null || !p) { out.className = "soft"; out.textContent = "Enter all three to see your margin."; }
+      else { const m = p - f - o; out.className = m < 0 ? "bad" : ""; out.textContent = (m < 0 ? "Loss " : "Margin ") + rupee(Math.abs(m)) + " per plate (" + (m / p * 100).toFixed(1) + "%). Food cost " + (f / p * 100).toFixed(1) + "%."; }
+      drawPrices();
+    };
+    const box = (k, t) => h("div", {}, h("label", {htmlFor:k + s.name}, t), h("input", {id:k + s.name, type:"number", min:0, step:"any", inputMode:"decimal", value:s[k] === undefined ? "" : s[k], oninput(){ s[k] = this.value; calc(); }}));
+    prices.append(h("h3", {}, s.name), h("div", {className:"price"}, box("food", "Food cost ₹"), box("other", "Other cost ₹"), box("price", "Selling price ₹")), out);
+    calc();
+  });
+
+  const tabs = h("div", {className:"tabs"}), dayEls = [];
+  function pick(n){ day = n; [...tabs.children].forEach((b, i) => { b.className = i === n ? "on" : ""; b.setAttribute("aria-pressed", i === n); }); dayEls.forEach(([e, i]) => e.className = i === n ? "day on" : "day"); }
+  DAYS.forEach((d, i) => tabs.append(btn(d.slice(0, 3), () => pick(i))));
+  const menu = P.menu.map(m => [h("h3", {}, m.session), h("div", {className:"days"}, m.days.map((d, i) => {
+    const e = h("div", {}, h("h4", {}, d.day), d.items.map(it => h("div", {className:"dish " + it.type}, h("span", {className:"dot " + it.diet, title:it.diet, role:"img", "aria-label":it.diet}), edit(it, "name", "span", {onblur:drawChecks}))));
+    dayEls.push([e, i]); return e;
+  }))]);
+  pick(day);
+
+  function savePdf(){
+    const miss = meals().filter(s => !num(s.price)).map(s => s.name);
+    if (miss.length && !confirm("No price yet for: " + miss.join(", ") + ". The PDF will say “To be confirmed”. Continue?")) return;
+    const old = document.title; document.title = APP_NAME + " proposal - " + fact("clientName"); window.print(); document.title = old;
+  }
+  function whatsapp(){
+    const q = S.questions.slice(0, 2);
+    const t = h("textarea", {"aria-label":"WhatsApp message", value:"Hello, thank you for your cafeteria enquiry for " + fact("clientName") + ".\n\nOur proposal covers " + meals().map(s => s.name.toLowerCase() + " (" + s.count + ")").join(", ") + ". I will share the PDF separately." + (q.length ? "\n\nTo finalise it, please help us with:\n" + q.map((x, i) => (i + 1) + ". " + x).join("\n") : "") + "\n\nRegards" + (S.company ? ",\n" + S.company : "")});
+    const copy = btn("Copy message", async () => { try { await navigator.clipboard.writeText(t.value); } catch (e) { t.select(); document.execCommand("copy"); } copy.textContent = "Copied ✓"; }, "main");
+    share.replaceChildren(h("div", {className:"card"}, h("h2", {}, "WhatsApp message"), t, h("div", {className:"row"}, copy, h("a", {className:"btn", target:"_blank", rel:"noopener", onclick(){ this.href = "https://wa.me/?text=" + encodeURIComponent(t.value); }, href:"https://wa.me/"}, "Open WhatsApp"))));
+    share.scrollIntoView({block:"center"});
+  }
+  const card = (t, ...k) => h("section", {className:"card"}, h("h2", {}, t), ...k);
+  drawChecks();
+  show(3,
+    S.example ? h("div", {className:"note"}, h("b", {}, "EXAMPLE RESULT. "), "This is a saved sample for a made-up client. It was not written by AI just now.") : null,
+    h("p", {className:"soft noprint"}, "Click any text to edit it."), checkBox,
+    h("div", {className:"cover"}, h("p", {}, "Cafeteria catering proposal"), h("h1", {}, fact("clientName")), h("p", {}, [fact("city"), fact("startDate") && "Service from " + fact("startDate")].filter(Boolean).join(" · ")),
+      S.company ? h("p", {}, "Prepared by " + S.company) : null, h("p", {}, new Date().toLocaleDateString("en-IN", {day:"numeric", month:"long", year:"numeric"}))),
+    card("Our understanding", edit(P, "understanding", "p")),
+    card("Menu plan", h("div", {className:"key soft"}, [["veg","Veg"],["nonveg","Non-veg"],["jain","Jain"]].map(([c, t]) => h("span", {}, h("i", {className:"dot " + c}), t))), tabs, menu, h("p", {className:"soft"}, "Sample menu, subject to agreement. Main dishes are in bold.")),
+    card("Service plan", h("h3", {}, "Counters"), editList(P.counters),
+      h("h3", {}, "Suggested team"), h("table", {}, h("tbody", {}, P.roles.map(r => h("tr", {}, h("td", {}, edit(r, "role", "b")), h("td", {}, edit(r, "count")), h("td", {}, edit(r, "duty")))))), h("p", {className:"soft"}, "Numbers are suggestions, to be confirmed after a site visit."),
+      h("h3", {}, "Daily timeline"), h("table", {}, h("tbody", {}, P.timeline.map(t => h("tr", {}, h("td", {}, edit(t, "time", "b")), h("td", {}, edit(t, "activity"))))))),
+    card("Food safety", editList(P.foodSafety)),
+    h("section", {className:"note noprint"}, h("h2", {}, "Price check (only you see this)"), h("p", {}, "Costs and margins never appear in the PDF or the WhatsApp message."), prices),
+    card("Pricing", priceTable),
+    card("Next steps", editList(P.nextSteps), S.questions.length ? [h("h3", {}, "Open questions for you"), editList(S.questions)] : null),
+    h("div", {className:"row noprint"}, btn("Save as PDF", savePdf, "main"), btn("WhatsApp message", whatsapp), btn("Back to facts", checkScreen), btn("Start a new brief", () => { if (confirm("Start again? This proposal will be cleared.")) { job++; S = Object.assign(blank(), {company:S.company}); day = 0; briefScreen(); } })),
+    share);
+}
+
+document.getElementById("brand").textContent = APP_NAME;
+briefScreen();
+</script>
+</body>
+</html>
